@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'displayName',
+        'solved4x4',
+        'solved5x5',
+        'solved6x6',
+        'totalSolved',
+        'tutorialSeen',
+        'preferredLanguage',
+        'themeMode',
+        'fontSize',
+        'fontFamily',
+        'seedColor',
+        'soundEnabled',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'solved4x4',
+        'solved5x5',
+        'solved6x6',
+        'totalSolved',
+        'tutorialSeen',
+        'preferredLanguage',
+        'themeMode',
+        'fontSize',
+        'fontFamily',
+        'seedColor',
+        'soundEnabled',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid.size() > 0
+      && data.uid.size() <= 128
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && data.email is string
+      && data.email.size() <= 256
+      && data.displayName is string
+      && data.displayName.size() <= 120
+      && data.solved4x4 is int
+      && data.solved4x4 >= 0
+      && data.solved4x4 <= 1000000
+      && data.solved5x5 is int
+      && data.solved5x5 >= 0
+      && data.solved5x5 <= 1000000
+      && data.solved6x6 is int
+      && data.solved6x6 >= 0
+      && data.solved6x6 <= 1000000
+      && data.totalSolved is int
+      && data.totalSolved >= 0
+      && data.totalSolved <= 3000000
+      && data.totalSolved == data.solved4x4 + data.solved5x5 + data.solved6x6
+      && data.tutorialSeen is bool
+      && data.preferredLanguage is string
+      && data.preferredLanguage.size() >= 2
+      && data.preferredLanguage.size() <= 16
+      && data.themeMode is string
+      && data.themeMode.size() <= 16
+      && data.themeMode in ['system', 'light', 'dark']
+      && data.fontSize is string
+      && data.fontSize.size() <= 16
+      && data.fontSize in ['small', 'medium', 'large', 'xlarge']
+      && data.fontFamily is string
+      && data.fontFamily.size() <= 40
+      && data.fontFamily in ['Outfit', 'Plus Jakarta Sans', 'Fraunces', 'JetBrains Mono']
+      && data.seedColor is string
+      && data.seedColor.size() == 7
+      && data.seedColor.matches('^#[0-9a-fA-F]{6}$')
+      && data.soundEnabled is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'displayName',
+          'solved4x4',
+          'solved5x5',
+          'solved6x6',
+          'totalSolved',
+          'tutorialSeen',
+          'preferredLanguage',
+          'themeMode',
+          'fontSize',
+          'fontFamily',
+          'seedColor',
+          'soundEnabled',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

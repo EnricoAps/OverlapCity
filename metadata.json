@@ -1,0 +1,6 @@
+{
+  "name": "Skyscrapers Studio",
+  "description": "Interactive 2.5D architectural Skyscrapers logic puzzle with procedural 4x4/5x5 levels, curated hard 6x6 challenges, sound effects, 23 languages, and Firebase cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

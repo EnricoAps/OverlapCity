@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --seed-accent: #2563eb;
+  --seed-accent-soft: rgba(37, 99, 235, 0.12);
+  --seed-accent-contrast: #ffffff;
+  --app-font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  --app-font-scale: 1;
+}
+
+html {
+  font-size: calc(16px * var(--app-font-scale));
+  font-family: var(--app-font-family);
+}
+
+body {
+  font-family: var(--app-font-family);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes towerRise {
+  0% {
+    opacity: 0.25;
+    transform: translateY(12px) scaleY(0.28) scaleX(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scaleY(1.06) scaleX(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1) scaleX(1);
+  }
+}
+
+@keyframes towerDemolish {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.35);
+  }
+}
+
+@keyframes dustBurst {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes craneHoist {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-tower-rise {
+  animation: towerRise 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: bottom center;
+}
+
+.animate-tower-demolish {
+  animation: towerDemolish 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  transform-origin: center center;
+}
+
+.animate-dust-burst {
+  animation: dustBurst 260ms ease-out forwards;
+}
+
+.animate-crane-hoist {
+  animation: craneHoist 4.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tower-rise,
+  .animate-tower-demolish,
+  .animate-dust-burst,
+  .animate-crane-hoist {
+    animation: none !important;
+  }
+}

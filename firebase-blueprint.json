@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player account profile, cloud-persisted puzzle completion counters, and interface preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the player.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Player email address.",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name.",
+          "maxLength": 120
+        },
+        "solved4x4": {
+          "type": "integer",
+          "description": "Count of solved 4x4 Skyscrapers puzzles."
+        },
+        "solved5x5": {
+          "type": "integer",
+          "description": "Count of solved 5x5 Skyscrapers puzzles."
+        },
+        "solved6x6": {
+          "type": "integer",
+          "description": "Count of solved 6x6 Skyscrapers puzzles."
+        },
+        "totalSolved": {
+          "type": "integer",
+          "description": "Total count of solved Skyscrapers puzzles across all grid sizes."
+        },
+        "tutorialSeen": {
+          "type": "boolean",
+          "description": "Whether the player has completed or dismissed the first-login tutorial popup."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "ISO/locale code for the selected UI language.",
+          "maxLength": 16
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["system", "light", "dark"],
+          "description": "Selected theme mode.",
+          "maxLength": 16
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["small", "medium", "large", "xlarge"],
+          "description": "Selected font scale.",
+          "maxLength": 16
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["Outfit", "Plus Jakarta Sans", "Fraunces", "JetBrains Mono"],
+          "description": "Selected UI font family.",
+          "maxLength": 40
+        },
+        "seedColor": {
+          "type": "string",
+          "description": "Hex color code for the theme seed color.",
+          "maxLength": 24,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether construction and demolition sound effects are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "solved4x4",
+        "solved5x5",
+        "solved6x6",
+        "totalSolved",
+        "tutorialSeen",
+        "preferredLanguage",
+        "themeMode",
+        "fontSize",
+        "fontFamily",
+        "seedColor",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated player profile, solved puzzle counts, and synced preferences."
+    }
+  }
+}
